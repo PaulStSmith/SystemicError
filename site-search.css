@@ -1,0 +1,18 @@
+.site-search-open{overflow:hidden}
+#site-search-dialog{box-sizing:border-box;width:min(940px,calc(100% - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:auto}
+#site-search-dialog::backdrop{background:rgba(0,0,0,.65)}
+.site-search-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.site-search-heading h2{font:500 clamp(23px,4vw,32px)/1.3 var(--serif);margin:0}
+.site-search-close{flex-shrink:0;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--text);font:28px var(--sans)}
+.site-search-note,.site-search-status{font:14px/1.7 var(--sans);color:var(--muted)}
+.site-search-note a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+#site-search-widget .gsc-control-cse{padding:12px 0;background:transparent;border:0;font-family:var(--sans)}
+#site-search-widget .gsc-control-cse,#site-search-widget .gsc-control-cse .gsc-table-result,#site-search-widget .gs-webResult .gs-snippet,#site-search-widget .gsc-result-info,#site-search-widget input.gsc-input{font-family:var(--sans);font-size:15px;line-height:1.65}
+#site-search-widget .gs-webResult .gs-title,#site-search-widget .gs-webResult .gs-title b,#site-search-widget .gs-webResult .gs-title a{font-family:var(--serif);font-size:20px;line-height:1.4;color:var(--link)}
+#site-search-widget .gs-webResult .gs-snippet,#site-search-widget .gsc-result-info{color:var(--text)}
+#site-search-widget .gsc-webResult.gsc-result,#site-search-widget .gsc-results .gsc-imageResult{background:transparent;border-color:transparent}
+#site-search-widget .gsc-webResult.gsc-result{padding:18px 0;border-bottom:1px solid var(--line)}
+#site-search-widget .gsc-input-box,#site-search-widget input.gsc-input{background-color:var(--bg);color:var(--text);border-color:var(--line)}
+#site-search-widget .gsc-search-button-v2{background:var(--accent);border-color:var(--accent);border-radius:3px}
+#site-search-widget .gsc-above-wrapper-area{border-color:var(--line)}
+@media(max-width:600px){#site-search-dialog{padding:18px;width:calc(100% - 16px);max-height:calc(100dvh - 20px)}#site-search-widget .gs-webResult .gs-title,#site-search-widget .gs-webResult .gs-title a{font-size:18px}}

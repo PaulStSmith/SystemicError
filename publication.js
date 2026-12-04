@@ -4,6 +4,12 @@
   window.systemicPublicationInitialized = true;
   const base = new URL('.', document.currentScript.src);
   const url = name => new URL(name, base).href;
+  if (document.querySelector('.header-action') && !document.querySelector('script[data-systemic-search]')) {
+    const search = document.createElement('script');
+    search.dataset.systemicSearch = '';
+    search.src = url('site-search.js?v=1');
+    document.head.append(search);
+  }
   if (!document.querySelector('.subscription-page,.policy-page,script[data-systemic-article-ads]')) {
     const script = document.createElement('script');
     script.dataset.systemicArticleAds = '';
