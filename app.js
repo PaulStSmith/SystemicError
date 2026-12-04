@@ -17,8 +17,7 @@ function date(post) { return dateFormat.format(new Date(post.post_date)); }
 function attribution(post) { return post.subtitle || (post.authors?.length ? `By ${post.authors.join(', ')}` : 'Systemic Error'); }
 let posts = [], visible = 9;
 function renderArticles() {
-  const query = document.querySelector('#query').value.trim().toLocaleLowerCase();
-  const filtered = posts.filter(post => `${post.title} ${attribution(post)}`.toLocaleLowerCase().includes(query));
+  const filtered = posts;
   document.querySelector('#article-grid').innerHTML = filtered.slice(0, visible).map(post => `<article class="article-card"><a class="article-image" href="${link(post)}" tabindex="-1" aria-hidden="true">${image(post)}</a><h3><a href="${link(post)}">${escapeHtml(post.title)}</a></h3><p class="author">${escapeHtml(attribution(post))}</p><time class="date" datetime="${escapeHtml(post.post_date)}">${date(post)}</time></article>`).join('');
   document.querySelector('#empty').hidden = filtered.length > 0;
   document.querySelector('#load-more').hidden = visible >= filtered.length;
@@ -41,8 +40,6 @@ async function init() {
     console.error(error);
   }
 }
-document.querySelector('#query').addEventListener('input', () => { visible = 9; renderArticles(); });
-document.querySelector('#search').addEventListener('submit', event => { event.preventDefault(); renderArticles(); });
 document.querySelector('#load-more').addEventListener('click', () => { visible += 9; renderArticles(); });
 document.querySelector('#year').textContent = new Date().getFullYear();
 init();
@@ -52,6 +49,6 @@ init();
   if (document.querySelector('script[data-systemic-publication]')) return;
   const tag = document.createElement('script');
   tag.dataset.systemicPublication = '';
-  tag.src = new URL('publication.js', document.currentScript.src).href;
+  tag.src = new URL('publication.js?v=google-search-forms-1', document.currentScript.src).href;
   document.head.append(tag);
 })();

@@ -7,7 +7,7 @@
   if (document.querySelector('.header-action') && !document.querySelector('script[data-systemic-search]')) {
     const search = document.createElement('script');
     search.dataset.systemicSearch = '';
-    search.src = url('site-search.js?v=2');
+    search.src = url('site-search.js?v=3');
     document.head.append(search);
   }
   if (!document.querySelector('.subscription-page,.policy-page,script[data-systemic-article-ads]')) {
