@@ -13,6 +13,8 @@
 #site-search-widget .gsc-webResult.gsc-result,#site-search-widget .gsc-results .gsc-imageResult{background:transparent;border-color:transparent}
 #site-search-widget .gsc-webResult.gsc-result{padding:18px 0;border-bottom:1px solid var(--line)}
 #site-search-widget .gsc-input-box,#site-search-widget input.gsc-input{background-color:var(--bg);color:var(--text);border-color:var(--line)}
+#site-search-widget input.gsc-input{background-color:var(--bg)!important;color:var(--text)!important}
+#site-search-widget input.gsc-input:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px}
 #site-search-widget .gsc-search-button-v2{background:var(--accent);border-color:var(--accent);border-radius:3px}
 #site-search-widget .gsc-above-wrapper-area{border-color:var(--line)}
 @media(max-width:600px){#site-search-dialog{padding:18px;width:calc(100% - 16px);max-height:calc(100dvh - 20px)}#site-search-widget .gs-webResult .gs-title,#site-search-widget .gs-webResult .gs-title a{font-size:18px}}

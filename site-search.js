@@ -7,7 +7,7 @@
   const base = new URL('.', document.currentScript.src);
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('site-search.css?v=1', base).href;
+  style.href = new URL('site-search.css?v=2', base).href;
   document.head.append(style);
   const dialog = document.createElement('dialog');
   dialog.id = 'site-search-dialog';
