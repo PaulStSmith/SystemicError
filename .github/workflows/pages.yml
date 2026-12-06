@@ -15,14 +15,15 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Each deploy-pages attempt is capped at 10 minutes by GitHub.
+    timeout-minutes: 35
     permissions:
       contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_final.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - name: Check out the published site
         uses: actions/checkout@v7.0.1
@@ -35,4 +36,23 @@ jobs:
           retention-days: 1
       - name: Deploy GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5.0.1
+      # deploy-pages does not retry an empty artifact listing or a terminal
+      # deployment_failed response. Retry the same immutable artifact, without
+      # uploading duplicates, to tolerate transient GitHub service failures.
+      - name: Back off before retrying deployment
+        if: ${{ !cancelled() && steps.deployment.outcome == 'failure' }}
+        run: sleep 10
+      - name: Retry GitHub Pages deployment
+        id: deployment_retry
+        if: ${{ !cancelled() && steps.deployment.outcome == 'failure' }}
+        continue-on-error: true
+        uses: actions/deploy-pages@v5.0.1
+      - name: Back off before the final deployment attempt
+        if: ${{ !cancelled() && steps.deployment_retry.outcome == 'failure' }}
+        run: sleep 30
+      - name: Make the final GitHub Pages deployment attempt
+        id: deployment_final
+        if: ${{ !cancelled() && steps.deployment_retry.outcome == 'failure' }}
         uses: actions/deploy-pages@v5.0.1
