@@ -90,6 +90,13 @@
   function startSnow(container) {
     const reduced = root.matchMedia('(prefers-reduced-motion: reduce)');
     let flakes = [], frameId = 0, previousTime = null, stopped = false;
+    function place(flake, seconds) {
+      const width = root.innerWidth;
+      const position = advanceSnowflake(flake, seconds, width, root.innerHeight);
+      flake.element.style.transform = `translate3d(${position.x}px,${position.y}px,0) rotate(${position.rotation}deg)`;
+      // Keep flakes faint over the reading column, including a paused first load.
+      flake.element.style.opacity = position.x > width * .12 && position.x < width * .88 ? '.28' : '.72';
+    }
     function populate() {
       flakes.forEach(flake => flake.element.remove()); flakes = [];
       if (reduced.matches) return;
@@ -101,20 +108,15 @@
         element.src = `assets/holiday-snow/snowflake${flake.image}.png`;
         element.alt = ''; element.draggable = false; element.className = 'holiday-snowflake';
         element.style.width = `${flake.size}px`; element.style.height = `${flake.size}px`;
-        container.append(element); flakes.push({ ...flake, element });
+        const entry = { ...flake, element };
+        place(entry, 0); container.append(element); flakes.push(entry);
       }
     }
     function draw(time) {
       // Reset time after suspension; never fast-forward a hidden tab's flakes.
       const seconds = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, .05);
       previousTime = time;
-      const width = root.innerWidth, height = root.innerHeight;
-      for (const flake of flakes) {
-        const position = advanceSnowflake(flake, seconds, width, height);
-        flake.element.style.transform = `translate3d(${position.x}px,${position.y}px,0) rotate(${position.rotation}deg)`;
-        // Preserve the full-stage snowfall while keeping reading-column flakes faint.
-        flake.element.style.opacity = position.x > width * .12 && position.x < width * .88 ? '.28' : '.72';
-      }
+      for (const flake of flakes) place(flake, seconds);
       frameId = root.requestAnimationFrame(draw);
     }
     function sync() {
