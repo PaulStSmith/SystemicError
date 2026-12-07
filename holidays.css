@@ -10,7 +10,7 @@
 .holiday-bulb{position:absolute;top:14px;left:var(--x);width:7px;height:10px;background:#ffe5a4;border-radius:50%;box-shadow:0 0 11px 4px #ffc453;animation:holiday-twinkle 4s ease-in-out infinite;animation-delay:var(--delay)}
 .holiday-christmas .holiday-corner{top:24px}
 .holiday-particle{position:absolute;left:var(--x);top:-35px;animation:holiday-fall var(--duration) linear infinite;animation-delay:var(--delay);will-change:transform}
-.holiday-snow{width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 2px #586f88;opacity:.8}
+.holiday-snowflake{position:absolute;top:0;left:0;object-fit:contain;transform-origin:center;will-change:transform;pointer-events:none;filter:drop-shadow(0 0 1px #7293b655)}
 .holiday-leaf{width:17px;height:22px;color:#b86c30}
 .holiday-confetti{width:4px;height:7px;background:#cba343}
 .holiday-bat{left:-45px;top:31px;width:28px;height:22px;color:#926599;animation-name:holiday-bat-flight}
@@ -38,4 +38,4 @@
 @keyframes holiday-copper{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.4) drop-shadow(0 0 3px #c6a16b)}}
 @keyframes holiday-firework{0%,12%{transform:scale(.1);opacity:0}30%{opacity:.8}65%,100%{transform:scale(1.5);opacity:0}}
 @media(max-width:640px){.holiday-corner{width:17px;height:23px}.holiday-halloween .holiday-corner{width:27px;height:30px;bottom:5px}.holiday-leaf{width:12px;height:17px}.holiday-particle{left:clamp(1px,var(--x),calc(100% - 12px))}.holiday-bat{left:-40px;width:22px}.holiday-bulb{width:5px;height:8px}.holiday-firework{width:15px;height:15px}.holiday-memorial .holiday-corner{width:17px;height:25px}}
-@media(prefers-reduced-motion:reduce){.holiday-decor *{animation:none!important;will-change:auto}.holiday-particle,.holiday-firework{display:none}.holiday-motion-control{display:none}.holiday-pumpkin-face,.holiday-bulb{opacity:.85}}
+@media(prefers-reduced-motion:reduce){.holiday-decor *{animation:none!important;will-change:auto}.holiday-particle,.holiday-firework,.holiday-snowflake{display:none}.holiday-motion-control{display:none}.holiday-pumpkin-face,.holiday-bulb{opacity:.85}}

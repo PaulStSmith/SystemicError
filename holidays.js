@@ -38,7 +38,25 @@
     ];
     return windows.find(([, start, end]) => today >= start && today <= end)?.[0] || null;
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { holidayAt };
+  // Port of Paulo Santos's "Snowflakes in a Flash": independent flakes,
+  // random image/scale/speed, sinusoidal drift, and rotation about the center.
+  // Use seconds rather than Flash frame counts so refresh rate cannot change speed.
+  function createSnowflake(random = Math.random) {
+    return { image: 1 + Math.floor(random() * 10), anchor: random(),
+      size: 18 + random() * 18, speed: 25 + random() * 35,
+      amplitude: 12 + random() * 30, phase: random() * Math.PI * 2,
+      swaySpeed: .35 + random() * .5, rotationSpeed: 10 + random() * 14,
+      rotation: random() * 360, y: -45 };
+  }
+  function advanceSnowflake(flake, seconds, width, height) {
+    flake.y += flake.speed * seconds;
+    flake.phase = (flake.phase + flake.swaySpeed * seconds) % (2 * Math.PI);
+    flake.rotation = (flake.rotation + flake.rotationSpeed * seconds) % 360;
+    if (flake.y > height + flake.size) flake.y = -flake.size;
+    return { x: flake.anchor * width + flake.amplitude * Math.sin(flake.phase),
+      y: flake.y, rotation: flake.rotation };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { holidayAt, createSnowflake, advanceSnowflake };
   if (!root.document) return;
 
   const names = {
@@ -65,13 +83,59 @@
     svg.innerHTML = drawings[type];
     return svg;
   }
-  let current, layer, control;
+  let current, layer, control, snow;
   let paused = false;
   try { paused = localStorage.getItem('holiday-motion-paused') === 'true'; } catch (_) {}
+  /** Run one bounded animation loop, stopping entirely while hidden or paused. */
+  function startSnow(container) {
+    const reduced = root.matchMedia('(prefers-reduced-motion: reduce)');
+    let flakes = [], frameId = 0, previousTime = null, stopped = false;
+    function populate() {
+      flakes.forEach(flake => flake.element.remove()); flakes = [];
+      if (reduced.matches) return;
+      const count = root.innerWidth <= 640 ? 16 : 32;
+      for (let i = 0; i < count; i++) {
+        const flake = createSnowflake();
+        flake.y = Math.random() * root.innerHeight;
+        const element = document.createElement('img');
+        element.src = `assets/holiday-snow/snowflake${flake.image}.png`;
+        element.alt = ''; element.draggable = false; element.className = 'holiday-snowflake';
+        element.style.width = `${flake.size}px`; element.style.height = `${flake.size}px`;
+        container.append(element); flakes.push({ ...flake, element });
+      }
+    }
+    function draw(time) {
+      // Reset time after suspension; never fast-forward a hidden tab's flakes.
+      const seconds = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, .05);
+      previousTime = time;
+      const width = root.innerWidth, height = root.innerHeight;
+      for (const flake of flakes) {
+        const position = advanceSnowflake(flake, seconds, width, height);
+        flake.element.style.transform = `translate3d(${position.x}px,${position.y}px,0) rotate(${position.rotation}deg)`;
+        // Preserve the full-stage snowfall while keeping reading-column flakes faint.
+        flake.element.style.opacity = position.x > width * .12 && position.x < width * .88 ? '.28' : '.72';
+      }
+      frameId = root.requestAnimationFrame(draw);
+    }
+    function sync() {
+      root.cancelAnimationFrame(frameId); previousTime = null;
+      if (!stopped && !paused && !document.hidden && !reduced.matches) frameId = root.requestAnimationFrame(draw);
+    }
+    function rebuild() { populate(); sync(); }
+    reduced.addEventListener('change', rebuild);
+    root.addEventListener('resize', rebuild);
+    rebuild();
+    return { sync, dispose() {
+      stopped = true; root.cancelAnimationFrame(frameId);
+      reduced.removeEventListener('change', rebuild); root.removeEventListener('resize', rebuild);
+      flakes.forEach(flake => flake.element.remove()); flakes = [];
+    } };
+  }
   function render() {
     const selected = holidayAt();
     if (selected === current) return;
     current = selected;
+    snow?.dispose(); snow = null;
     layer?.remove(); control?.remove();
     document.body.classList.toggle('has-holiday', Boolean(selected));
     if (!selected) return;
@@ -95,7 +159,7 @@
         bulb.style.setProperty('--delay', `${-(i % 3) * 1.33}s`); layer.append(bulb);
       }
     }
-    const particleType = { thanksgiving: 'leaf', halloween: 'bat', 'new-year': 'confetti', christmas: 'snow' }[selected];
+    const particleType = { thanksgiving: 'leaf', halloween: 'bat', 'new-year': 'confetti' }[selected];
     if (particleType) {
       const mobile = root.matchMedia('(max-width: 640px)').matches;
       const count = particleType === 'bat' ? 2 : mobile ? 10 : 22;
@@ -116,12 +180,14 @@
       }
     }
     document.body.prepend(layer);
+    if (selected === 'christmas') snow = startSnow(layer);
     control = document.createElement('button'); control.type = 'button'; control.className = 'holiday-motion-control';
     function updateMotion() {
       layer.classList.toggle('holiday-paused', paused);
       control.textContent = `${paused ? 'Resume' : 'Pause'} seasonal motion`;
       control.setAttribute('aria-pressed', String(paused));
       control.title = names[selected];
+      snow?.sync();
     }
     control.addEventListener('click', () => {
       paused = !paused; updateMotion();
@@ -132,7 +198,7 @@
     layer.classList.toggle('holiday-inactive', document.hidden);
   }
   document.addEventListener('visibilitychange', () => {
-    render(); layer?.classList.toggle('holiday-inactive', document.hidden);
+    render(); layer?.classList.toggle('holiday-inactive', document.hidden); snow?.sync();
   });
   render(); root.setInterval(render, 30000);
 })(typeof window !== 'undefined' ? window : globalThis);
