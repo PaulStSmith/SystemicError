@@ -10,6 +10,14 @@
   }
   // UTC arithmetic here represents calendar days, not instants in Eastern Time.
   function calendarDay(year, month, day) { return Date.UTC(year, month - 1, day); }
+  // Gregorian computus: Western Easter Sunday, recalculated for each year.
+  function easterDay(year) {
+    const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4;
+    const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30;
+    const i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+    const month=Math.floor((h+l-7*m+114)/31),date=(h+l-7*m+114)%31+1;
+    return calendarDay(year,month,date);
+  }
   function holidayAt(instant = new Date()) {
     const parts = Object.fromEntries(eastern.formatToParts(instant).map(p => [p.type, p.value]));
     const y = Number(parts.year), m = Number(parts.month), d = Number(parts.day);
@@ -20,10 +28,12 @@
     const labor = calendarDay(y, 9, nthWeekday(y, 9, 1, 1));
     const october = calendarDay(y, 10, nthWeekday(y, 10, 1, 2));
     const thanksgiving = calendarDay(y, 11, nthWeekday(y, 11, 4, 4));
+    const easter = easterDay(y);
     const windows = [
       ['new-year', calendarDay(y, 1, 1), calendarDay(y, 1, 2)],
       ['mlk', mlk - 3 * day, mlk],
       ['presidents', presidents - 3 * day, presidents],
+      ['easter', easter - 14 * day, easter],
       ['memorial', memorial - 3 * day, memorial],
       ['juneteenth', calendarDay(y, 6, 12), calendarDay(y, 6, 19)],
       ['independence', calendarDay(y, 6, 27), calendarDay(y, 7, 4)],
@@ -56,10 +66,10 @@
     return { x: flake.anchor * width + flake.amplitude * Math.sin(flake.phase),
       y: flake.y, rotation: flake.rotation };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { holidayAt, createSnowflake, advanceSnowflake };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { holidayAt, easterDay, createSnowflake, advanceSnowflake };
   if (!root.document) return;
 
-  const names = {
+  const names = { easter: 'Easter',
     'new-year': 'New Year’s', mlk: 'Martin Luther King Jr. Day', presidents: 'Presidents’ Day',
     memorial: 'Memorial Day', juneteenth: 'Juneteenth', independence: 'Independence Day',
     labor: 'Labor Day', october: 'Columbus Day / Indigenous Peoples’ Day', halloween: 'Halloween',
@@ -83,7 +93,24 @@
     svg.innerHTML = drawings[type];
     return svg;
   }
-  let current, layer, control, snow;
+  const messages={
+    'new-year':'A new year. A clearer view.',
+    mlk:'Honoring a legacy of justice and equality.',
+    presidents:'Reflecting on leadership and public service.',
+    easter:'Happy Easter. A season of hope and renewal.',
+    memorial:'Remembering those who gave their lives.',
+    juneteenth:'Celebrating freedom. Continuing the work.',
+    independence:'Celebrating liberty. Questioning power.',
+    labor:'Honoring the people who keep us moving.',
+    october:'Reflecting on history. Honoring Indigenous peoples.',
+    halloween:'Happy Halloween. Mind the bugs.',
+    veterans:'With gratitude to those who served.',
+    thanksgiving:'Grateful for our readers and the questions we share.',
+    christmas:'Merry Christmas. Peace, joy, and goodwill.'
+  };
+  const mastheadNote=document.querySelector('.masthead-note');
+  const ordinaryNote=mastheadNote?.innerHTML;
+  let current, layer, control, snow, frame;
   let paused = false;
   try { paused = localStorage.getItem('holiday-motion-paused') === 'true'; } catch (_) {}
   /** Run one bounded animation loop, stopping entirely while hidden or paused. */
@@ -137,9 +164,14 @@
     const selected = holidayAt();
     if (selected === current) return;
     current = selected;
+    frame?.dispose(); frame=null;
     snow?.dispose(); snow = null;
     layer?.remove(); control?.remove();
     document.body.classList.toggle('has-holiday', Boolean(selected));
+    if(mastheadNote){
+      if(selected)mastheadNote.textContent=messages[selected];else mastheadNote.innerHTML=ordinaryNote;
+      mastheadNote.classList.toggle('holiday-message',Boolean(selected));
+    }
     if (!selected) return;
     layer = document.createElement('div');
     layer.className = `holiday-decor holiday-${selected}`;
@@ -150,7 +182,7 @@
       trim.className = selected === 'christmas' ? 'holiday-garland' : 'holiday-ribbon';
       layer.append(trim);
     }
-    const motif = { mlk: 'branch', presidents: 'star', memorial: 'poppy', juneteenth: 'star',
+    const motif = { easter: 'branch', mlk: 'branch', presidents: 'star', memorial: 'poppy', juneteenth: 'star',
       independence: 'star', labor: 'tool', october: 'branch', halloween: 'pumpkin',
       veterans: 'branch', thanksgiving: 'leaf', christmas: 'ornament', 'new-year': 'star' }[selected];
     for (const side of ['left', 'right']) layer.append(icon(motif, `holiday-corner holiday-${side}`));
@@ -161,7 +193,7 @@
         bulb.style.setProperty('--delay', `${-(i % 3) * 1.33}s`); layer.append(bulb);
       }
     }
-    const particleType = { thanksgiving: 'leaf', halloween: 'bat', 'new-year': 'confetti' }[selected];
+    const particleType = { halloween: 'bat' }[selected];
     if (particleType) {
       const mobile = root.matchMedia('(max-width: 640px)').matches;
       const count = particleType === 'bat' ? 2 : mobile ? 10 : 22;
@@ -182,7 +214,11 @@
       }
     }
     document.body.prepend(layer);
+    frame=root.mountHolidayFrame(layer,selected);
     if (selected === 'christmas') snow = startSnow(layer);
+    if (selected === 'thanksgiving') snow = root.startHolidayLeaves(layer,()=>paused);
+    if (selected === 'new-year') snow = root.startHolidayLeaves(layer,()=>paused,'confetti');
+    if (selected === 'independence') snow = root.startHolidayFireworks(layer,()=>paused);
     control = document.createElement('button'); control.type = 'button'; control.className = 'holiday-motion-control';
     function updateMotion() {
       layer.classList.toggle('holiday-paused', paused);
