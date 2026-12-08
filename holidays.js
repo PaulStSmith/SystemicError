@@ -1,4 +1,4 @@
-/* Homepage seasonal decoration. Calendar dates always use US Eastern Time. */
+/* Shared seasonal decoration. Calendar dates always use US Eastern Time. */
 (function (root) {
   'use strict';
   const eastern = new Intl.DateTimeFormat('en-US', {
@@ -108,6 +108,7 @@
     thanksgiving:'Grateful for our readers and the questions we share.',
     christmas:'Merry Christmas. Peace, joy, and goodwill.'
   };
+  const readingPage=document.body.classList.contains('holiday-reading');
   const mastheadNote=document.querySelector('.masthead-note');
   const ordinaryNote=mastheadNote?.innerHTML;
   let current, layer, control, snow, frame;
@@ -194,7 +195,7 @@
       }
     }
     const particleType = { halloween: 'bat' }[selected];
-    if (particleType) {
+    if (particleType && !readingPage) {
       const mobile = root.matchMedia('(max-width: 640px)').matches;
       const count = particleType === 'bat' ? 2 : mobile ? 10 : 22;
       for (let i = 0; i < count; i++) {
@@ -215,10 +216,10 @@
     }
     document.body.prepend(layer);
     frame=root.mountHolidayFrame(layer,selected);
-    if (selected === 'christmas') snow = startSnow(layer);
-    if (selected === 'thanksgiving') snow = root.startHolidayLeaves(layer,()=>paused);
-    if (selected === 'new-year') snow = root.startHolidayLeaves(layer,()=>paused,'confetti');
-    if (selected === 'independence') snow = root.startHolidayFireworks(layer,()=>paused);
+    if (!readingPage && selected === 'christmas') snow = startSnow(layer);
+    if (!readingPage && selected === 'thanksgiving') snow = root.startHolidayLeaves(layer,()=>paused);
+    if (!readingPage && selected === 'new-year') snow = root.startHolidayLeaves(layer,()=>paused,'confetti');
+    if (!readingPage && selected === 'independence') snow = root.startHolidayFireworks(layer,()=>paused);
     control = document.createElement('button'); control.type = 'button'; control.className = 'holiday-motion-control';
     function updateMotion() {
       layer.classList.toggle('holiday-paused', paused);

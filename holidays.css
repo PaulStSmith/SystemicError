@@ -96,3 +96,6 @@
 .holiday-leaf-image{position:absolute;left:0;top:0;object-fit:contain;transform-origin:center;will-change:transform;pointer-events:none}
 .masthead-note.holiday-message{max-width:245px;text-wrap:balance}
 @media(max-width:640px){.has-holiday .header-inner{flex-wrap:wrap}.has-holiday .header-action{order:1}.has-holiday .masthead-note.holiday-message{display:block;order:2;flex-basis:100%;max-width:none;border:0;padding:0}}
+
+/* Keep article corner artwork within the outer gutters while scrolling. */
+.holiday-reading .holiday-frame-corner{width:clamp(14px,calc((100vw - 1200px)/2),140px)}

@@ -9,7 +9,7 @@ const image=new Image();
 image.onload=()=>{layer.style.setProperty('--frame-ratio',String(image.naturalWidth/image.naturalHeight));layer.dataset.frameLoaded='true'};
 image.src=artwork;
 if(theme==='independence')layer.querySelectorAll('.holiday-firework').forEach(firework=>firework.remove());
-if(theme==='easter'){
+if(theme==='easter'&&!document.body.classList.contains('holiday-reading')){
   const count=matchMedia('(max-width:640px)').matches?8:16;
   for(let i=0;i<count;i++){
     const petal=document.createElement('span');petal.className='holiday-particle easter-petal';
@@ -21,7 +21,7 @@ if(theme==='easter'){
     layer.append(petal);
   }
 }
-if(theme==='halloween'){
+if(theme==='halloween'&&!document.body.classList.contains('holiday-reading')){
   layer.querySelectorAll('.holiday-bat').forEach(bat=>bat.remove());
   // Keep clickable bats outside the decorative layer's aria-hidden subtree.
   const interactions=document.createElement('div');interactions.className='bat-interactions';
