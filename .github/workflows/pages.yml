@@ -32,12 +32,16 @@ jobs:
       - name: Upload the static site
         uses: actions/upload-pages-artifact@v5.0.0
         with:
+          # Reruns retain earlier artifacts; select only this attempt's upload.
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
           retention-days: 1
       - name: Deploy GitHub Pages
         id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       # deploy-pages does not retry an empty artifact listing or a terminal
       # deployment_failed response. Retry the same immutable artifact, without
       # uploading duplicates, to tolerate transient GitHub service failures.
@@ -49,6 +53,8 @@ jobs:
         if: ${{ !cancelled() && steps.deployment.outcome == 'failure' }}
         continue-on-error: true
         uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Back off before the final deployment attempt
         if: ${{ !cancelled() && steps.deployment_retry.outcome == 'failure' }}
         run: sleep 30
@@ -56,3 +62,5 @@ jobs:
         id: deployment_final
         if: ${{ !cancelled() && steps.deployment_retry.outcome == 'failure' }}
         uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
