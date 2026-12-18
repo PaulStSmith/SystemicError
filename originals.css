@@ -1,0 +1,11 @@
+.originals-page .archive-sidebar fieldset { border: 0; padding: 0; margin: 25px 0 0; }
+.originals-page .subject-count { margin-inline-start: auto; }
+.originals-page .archive-sidebar legend { font: 500 20px var(--serif); margin-bottom: 10px; }
+.originals-page .archive-sidebar label { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
+.originals-page .archive-sidebar button, .originals-page .tags button { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; font: inherit; }
+.originals-page .archive-sidebar button { display: block; width: 100%; text-align: left; padding: 7px; margin-block: 3px; }
+.originals-page button[aria-pressed="true"] { outline: 1px solid var(--accent); color: var(--accent); }
+.originals-page .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.originals-page .tags button { font-size: 11px; padding: 4px 7px; }
+.originals-page .article-card time { display: block; }
+@media(max-width:700px) { .originals-page .archive-sidebar label { display: inline-flex; margin-right: 12px; } }
